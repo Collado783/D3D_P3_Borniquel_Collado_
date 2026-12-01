@@ -236,5 +236,5 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     {
         UpdateAttachedPlatform();
     }
-
+    
 }
