@@ -52,6 +52,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     float m_LastPunchInitTime=0;
     public float m_PunchCOmboTime = 1;
      int m_PunchId=0;
+    public int Score=0;
    
 
     private void Awake()

@@ -82,10 +82,7 @@ public class GameController : MonoBehaviour
     }
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Application.Quit();
-        }
+        
         if (GameOverScreen && Input.GetKeyDown(m_RestartKeyCode))
         {
             StartCoroutine(RestartGame());
