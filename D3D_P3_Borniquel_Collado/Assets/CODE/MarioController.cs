@@ -19,11 +19,17 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public float m_VerticalSpeed = 0f;
     public float m_JumpSpeed = 7f;
 
+    public Transform m_CenterMario;
+    public float m_MaxAngleToKillWithFeet = 30;
+    public float m_KillEnemyJumpSpeed = 8;
+
     bool m_OnGround = false;
 
     public float m_WalkSpeed = 4.0f;
     public float m_RunSpeed = 8f;
     public float m_RotationLerpPct = 10f;
+
+    public float m_BridgeForce = 10;
 
     public GameObject m_RightHandCollider;
     public GameObject m_LeftHandCollider;
@@ -132,7 +138,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         m_OnGround = (l_CollisionFlags & CollisionFlags.Below) != 0;
 
-        if (((l_CollisionFlags & CollisionFlags.Below) != 0) || (l_CollisionFlags & CollisionFlags.Above) != 0 & m_VerticalSpeed > 0f)
+        if (((l_CollisionFlags & CollisionFlags.Below) != 0) && m_VerticalSpeed > 0|| (l_CollisionFlags & CollisionFlags.Above) != 0 & m_VerticalSpeed > 0f)
         {
             m_VerticalSpeed = 0;
         }
@@ -195,6 +201,35 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             DetachPlatform();
         }
+    }
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (hit.collider.CompareTag("Bridge"))
+        {
+            hit.rigidbody.AddForceAtPosition(-hit.normal * m_BridgeForce, hit.point);
+        }
+        else if (hit.collider.CompareTag("Goomba"))
+        {
+            if (CanKillWithFeet(hit.point))
+            {
+                hit.collider.GetComponent<GoombaEnemy>().Kill();
+                JumpOverEnemy();
+            }
+        }
+    }
+
+    void JumpOverEnemy()
+    {
+        m_VerticalSpeed = m_KillEnemyJumpSpeed;
+    }
+
+    bool CanKillWithFeet(Vector3 Point)
+    {
+        Vector3 l_Directiom = m_CenterMario.position-Point;
+        l_Directiom.Normalize();
+        float l_DotAngle = Vector3.Dot(l_Directiom,Vector3.up);
+        return m_VerticalSpeed < 0.0f && l_DotAngle > Mathf.Cos(m_MaxAngleToKillWithFeet*Mathf.Deg2Rad);
     }
 
     bool CanAttachToPlatform(Collider _Collider)
