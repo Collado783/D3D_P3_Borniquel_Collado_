@@ -8,6 +8,7 @@ TagManager:
   - CheckPoint
   - Bridge
   - Goomba
+  - Coin
   layers:
   - Default
   - TransparentFX

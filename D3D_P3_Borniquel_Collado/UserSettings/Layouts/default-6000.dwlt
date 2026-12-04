@@ -1408,15 +1408,15 @@ MonoBehaviour:
   m_OverrideSceneCullingMask: 6917529027641081856
   m_SceneIsLit: 1
   m_SceneLighting: 1
-  m_2DMode: 0
+  m_2DMode: 1
   m_isRotationLocked: 0
   m_PlayAudio: 0
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 14.483979, y: -24.030277, z: 23.578886}
+    m_Target: {x: 638.9129, y: 139.20842, z: -0.031043377}
     speed: 2
-    m_Value: {x: -5.834455, y: -19.436422, z: 16.20426}
+    m_Value: {x: 14.483979, y: -24.030277, z: 23.578886}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1463,15 +1463,15 @@ MonoBehaviour:
     m_gridOpacity: 0.5
     m_NearestPlaneToHandleMode: 0
   m_Rotation:
-    m_Target: {x: -0.018801177, y: 0.9610989, z: -0.06757462, w: -0.26723626}
+    m_Target: {x: 0, y: 0, z: 0, w: 1}
     speed: 2
-    m_Value: {x: -0.0010350571, y: 0.99615926, z: -0.08688554, w: -0.01195397}
+    m_Value: {x: -0.018800743, y: 0.9610768, z: -0.06757306, w: -0.26723012}
   m_Size:
-    m_Target: 3.3621292
+    m_Target: 211.85481
     speed: 2
-    m_Value: 4.324467
+    m_Value: 3.3621292
   m_Ortho:
-    m_Target: 0
+    m_Target: 1
     speed: 2
     m_Value: 0
   m_CameraSettings:
@@ -1487,7 +1487,7 @@ MonoBehaviour:
     m_FarClip: 10000
     m_DynamicClip: 0
     m_OcclusionCulling: 0
-  m_LastSceneViewRotation: {x: -0.08717229, y: 0.89959055, z: -0.21045254, w: -0.3726226}
+  m_LastSceneViewRotation: {x: -0.018801177, y: 0.9610989, z: -0.06757462, w: -0.26723626}
   m_LastSceneViewOrtho: 0
   m_Viewpoint:
     m_SceneView: {fileID: 16}
@@ -1703,12 +1703,12 @@ MonoBehaviour:
       m_Data: 37542
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 37746
-    - m_Data: 37748
-    - m_Data: 37750
-    - m_Data: 37752
-    - m_Data: 37754
-    - m_Data: 37756
+    - m_Data: 38050
+    - m_Data: 38052
+    - m_Data: 38054
+    - m_Data: 38056
+    - m_Data: 38058
+    - m_Data: 38060
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1742,12 +1742,12 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 37746
-    - m_Data: 37748
-    - m_Data: 37750
-    - m_Data: 37752
-    - m_Data: 37754
-    - m_Data: 37756
+    - m_Data: 38050
+    - m_Data: 38052
+    - m_Data: 38054
+    - m_Data: 38056
+    - m_Data: 38058
+    - m_Data: 38060
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
