@@ -75,7 +75,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     private void Update()
     {
-
         Vector3 l_Right = m_Camera.transform.right;
         Vector3 l_Forward = m_Camera.transform.forward;
         l_Right.y = 0;
@@ -128,6 +127,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         if (Keyboard.current[m_JumpKeyControl].isPressed && m_OnGround)
         {
             m_VerticalSpeed = m_JumpSpeed;
+            m_Animator.SetTrigger("Jumped");
         }
         m_Animator.SetFloat("Speed", l_AnimatorSpeed);
         l_Direction.Normalize();
@@ -137,13 +137,28 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         l_Direction.y = m_VerticalSpeed * Time.deltaTime;
         CollisionFlags l_CollisionFlags = m_CharacterController.Move(l_Direction);
 
+        if(m_VerticalSpeed<0)
+        {
+            m_Animator.SetTrigger("Falling");
+        }
+
         m_OnGround = (l_CollisionFlags & CollisionFlags.Below) != 0;
 
         if (((l_CollisionFlags & CollisionFlags.Below) != 0) && m_VerticalSpeed > 0|| (l_CollisionFlags & CollisionFlags.Above) != 0 & m_VerticalSpeed > 0f)
         {
             m_VerticalSpeed = 0;
+  
         }
         m_CharacterController.Move(l_Direction);
+
+        if (m_OnGround)
+        {
+            m_Animator.SetBool("Grounded", true);
+        }
+        else
+        {
+            m_Animator.SetBool("Grounded", false);
+        }
     }
 
 
