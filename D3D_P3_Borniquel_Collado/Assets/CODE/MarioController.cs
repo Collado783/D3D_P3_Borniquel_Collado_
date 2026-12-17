@@ -202,6 +202,10 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             DetachPlatform();
         }
+        if (other.CompareTag("Coin"))
+        {
+            other.GetComponent<CoinItem>().Pick();
+        }
     }
 
     private void OnControllerColliderHit(ControllerColliderHit hit)

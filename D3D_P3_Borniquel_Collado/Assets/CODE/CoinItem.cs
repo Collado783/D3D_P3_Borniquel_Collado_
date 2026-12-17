@@ -15,9 +15,11 @@ public class CoinItem : Item
     }
     public override void Pick()
     {
+        DependencyInjector.GetDependency<ScoreManager>().AddCoins();
         base.Pick();
-        //m_Player.Score+= CoinPoint;
-        //m_UI.Coins+=CoinPoint; 
+        
+        //m_Player.Score+= CoinPoints;
+      
 
     }
     private void OnTriggerEnter(Collider other)
