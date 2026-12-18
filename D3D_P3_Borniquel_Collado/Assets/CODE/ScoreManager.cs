@@ -13,7 +13,9 @@ public class ScoreManager : MonoBehaviour
 
     public void AddCoins()
     {
-        this.m_coins += 1;
+  
+        m_coins += 1;
+
         m_OnCoinAddedFr?.Invoke(m_coins);
     }
 

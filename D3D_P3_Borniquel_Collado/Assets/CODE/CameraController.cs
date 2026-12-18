@@ -21,6 +21,8 @@ public class CameraController : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (GameController.GetGameController().GameOverScreen)
+            return;
         DeltaControl l_DeltaMouse = Mouse.current.delta;
         m_Yaw = m_Yaw + l_DeltaMouse.x.value * m_YawSpeed * Time.deltaTime;
         m_Pitch = m_Pitch - l_DeltaMouse.y.value * m_PitchSpeed * Time.deltaTime;

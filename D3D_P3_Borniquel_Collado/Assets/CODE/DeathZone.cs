@@ -14,6 +14,7 @@ public class DeathZone : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
+  
             gameController.GameOverUI();
 
             Debug.Log("Muerte");

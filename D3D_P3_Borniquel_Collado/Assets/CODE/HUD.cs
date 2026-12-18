@@ -1,43 +1,32 @@
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
-using static ScoreManager;
 
 public class HUD : MonoBehaviour
 {
     public TMP_Text score;
-    public float m_TimeToHide=2;
-    public float m_Cooldown=0;
-    public GameObject m_LifeImage;
+    public TMP_Text lives;
 
     private void Start()
     {
-        DependencyInjector.GetDependency<ScoreManager>().m_OnCoinAddedFr+=OnCoinAdded;
-    }
+        DependencyInjector.GetDependency<ScoreManager>().m_OnCoinAddedFr += OnCoinAdded;
 
-    private void Update()
-    {
-        //m_Cooldown += Time.deltaTime;
-        //if (m_TimeToHide<=m_Cooldown)
-        //{
-        //    m_LifeImage.SetActive(false);
-        //}
-        //else
-        //{
+        GameController.GetGameController().SetHUD(this);
 
-        //}
+        OnLifeTaken(GameController.GetGameController().GetCurrentLives());
     }
 
     private void OnCoinAdded(int coins)
     {
-        score.text = coins.ToString();  
+        score.text = coins.ToString();
+    }
+
+    public void OnLifeTaken(int livesTaken)
+    {
+        lives.text = livesTaken.ToString();
     }
 
     private void OnDestroy()
     {
         DependencyInjector.GetDependency<ScoreManager>().m_OnCoinAddedFr -= OnCoinAdded;
-
     }
-
-
 }
