@@ -456,6 +456,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarioController
   m_Camera: {fileID: 963194227}
   m_GroundCheckerCollider: {fileID: 2026786590}
+  m_Life: 8
+  m_MaxLife: 8
+  m_LifeImg: {fileID: 7605294304165745463}
   m_PlatformMaxAngle: 30
   m_VerticalSpeed: 0
   m_JumpSpeed: 7
@@ -476,6 +479,8 @@ MonoBehaviour:
   m_RunKeyControl: 51
   m_JumpKeyControl: 1
   m_DebugKeyControl: 32
+  m_CrouchKeyControl: 55
+  m_HurtKeyControl: 30
   m_PunchMouseButton: 0
   m_IsPunching: 0
   m_PunchCOmboTime: 1
@@ -1562,6 +1567,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100010, guid: 0dc47b9b8a69aca49a111614ec2274be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1624043168}
+    - targetCorrespondingSourceObject: {fileID: 100010, guid: 0dc47b9b8a69aca49a111614ec2274be, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1624043171}
   m_SourcePrefab: {fileID: 100100000, guid: 0dc47b9b8a69aca49a111614ec2274be, type: 3}
 --- !u!1 &1624043164 stripped
 GameObject:
@@ -1605,6 +1613,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fb646dc758e19f4c9a57c4331d5fa6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GoombaEnemy
+--- !u!135 &1624043171
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1624043164}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 1.02
+  m_Center: {x: 0, y: 0.8, z: 0}
 --- !u!1 &1778849734
 GameObject:
   m_ObjectHideFlags: 0
@@ -2183,6 +2212,14 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: 100098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
     - target: {fileID: 400098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0994774
@@ -2669,6 +2706,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 89922329}
   m_SourcePrefab: {fileID: 100100000, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
+--- !u!114 &7605294304165745463 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1885034538915517548, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
+  m_PrefabInstance: {fileID: 7605294304165745462}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

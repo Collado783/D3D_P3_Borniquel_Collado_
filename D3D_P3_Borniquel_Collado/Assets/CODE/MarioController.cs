@@ -3,6 +3,7 @@ using TreeEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.UI;
 using static GameController;
 
 public class MarioController : MonoBehaviour, IRestartGameElement
@@ -13,6 +14,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     CharacterController m_CharacterController;
     Animator m_Animator;
     public Collider m_GroundCheckerCollider;
+    public float m_Life;
+    public float m_MaxLife = 8;
+    public Image m_LifeImg;
 
     public float m_PlatformMaxAngle = 30f;
 
@@ -44,6 +48,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public Key m_RunKeyControl = Key.LeftShift;
     public Key m_JumpKeyControl = Key.Space;
     public Key m_DebugKeyControl = Key.R;
+    public Key m_CrouchKeyControl = Key.LeftCtrl;
+    public Key m_HurtKeyControl = Key.P;
+
 
     Collider m_AttachedPlatform;
 
@@ -51,7 +58,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public bool m_IsPunching=false;
     float m_LastPunchInitTime=0;
     public float m_PunchCOmboTime = 1;
-     int m_PunchId=0;
+    int m_PunchId=0;
     public int Score=0;
    
 
@@ -70,6 +77,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         transform.position=m_StartPosition;
         transform.rotation = m_StartRotation;
         GameController.GetGameController().AddRestartGameElement(this);
+        m_Life = m_MaxLife;
 
     }
 
@@ -84,6 +92,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         Vector3 l_Direction = Vector3.zero;
 
+        m_LifeImg.fillAmount = m_Life / m_MaxLife;
 
         UpdatePunch();
         if (Keyboard.current[m_RightKeyControl].isPressed)
@@ -137,7 +146,21 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         l_Direction.y = m_VerticalSpeed * Time.deltaTime;
         CollisionFlags l_CollisionFlags = m_CharacterController.Move(l_Direction);
 
-        if(m_VerticalSpeed<0)
+        if (Keyboard.current[m_CrouchKeyControl].wasPressedThisFrame && m_OnGround)
+        {
+            m_Animator.SetTrigger("Crouching");
+        }
+        if (Keyboard.current[m_CrouchKeyControl].isPressed && m_OnGround)
+        {
+            m_Animator.SetBool("Crouched", true);
+        }
+        else
+        {
+            m_Animator.SetBool("Crouched", false);
+        }
+
+
+        if (m_VerticalSpeed < 0)
         {
             m_Animator.SetTrigger("Falling");
         }
@@ -159,6 +182,13 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             m_Animator.SetBool("Grounded", false);
         }
+
+        if (Keyboard.current[m_HurtKeyControl].wasPressedThisFrame)
+        {
+            m_Life -= 1;
+            Debug.Log("Hurt");
+        }
+
     }
 
 
