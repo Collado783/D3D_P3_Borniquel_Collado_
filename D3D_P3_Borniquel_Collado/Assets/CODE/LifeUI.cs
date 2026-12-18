@@ -1,15 +1,20 @@
 using UnityEngine;
-
+using System.Threading;
+using TreeEditor;
+using UnityEngine.UI;
 public class LifeUI : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public Image m_LifeImg;
+    MarioController player;
+
+
     void Start()
     {
+        player = FindFirstObjectByType<MarioController>();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        
+        m_LifeImg.fillAmount = player.m_Life / player.m_MaxLife;   
     }
 }

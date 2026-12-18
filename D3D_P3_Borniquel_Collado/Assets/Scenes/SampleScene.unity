@@ -119,6 +119,37 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &87105175
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 87105176}
+  m_Layer: 0
+  m_Name: NavMesh
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &87105176
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87105175}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 29.92904, y: -20.36639, z: 7.43799}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &89922324 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2259056793641201087, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
@@ -137,6 +168,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUD
   score: {fileID: 1329208064}
+  m_TimeToHide: 0
+  m_Cooldown: 0
+  m_LifeImage: {fileID: 1258912362}
+--- !u!114 &89922334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89922324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42245170e067fae49b38b42ba6fa35b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LifeUI
+  m_LifeImg: {fileID: 7605294304165745463}
 --- !u!4 &200374234 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400012, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
@@ -456,9 +503,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MarioController
   m_Camera: {fileID: 963194227}
   m_GroundCheckerCollider: {fileID: 2026786590}
-  m_Life: 8
-  m_MaxLife: 8
-  m_LifeImg: {fileID: 7605294304165745463}
   m_PlatformMaxAngle: 30
   m_VerticalSpeed: 0
   m_JumpSpeed: 7
@@ -472,6 +516,8 @@ MonoBehaviour:
   m_RightHandCollider: {fileID: 0}
   m_LeftHandCollider: {fileID: 0}
   m_KickCollider: {fileID: 0}
+  m_Life: 8
+  m_MaxLife: 8
   m_RightKeyControl: 18
   m_LeftKeyControl: 15
   m_ForwardKeyControl: 37
@@ -1305,6 +1351,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1048837982}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1258912362 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6608797454240258205, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
+  m_PrefabInstance: {fileID: 7605294304165745462}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1329208064 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1282600969902852717, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
@@ -1613,6 +1664,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fb646dc758e19f4c9a57c4331d5fa6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GoombaEnemy
+  l_Damage: 1
+  l_AttackCooldown: 1
+  l_Cooldown: 0
 --- !u!135 &1624043171
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -2705,6 +2759,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2259056793641201087, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
       insertIndex: -1
       addedObject: {fileID: 89922329}
+    - targetCorrespondingSourceObject: {fileID: 2259056793641201087, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 89922334}
   m_SourcePrefab: {fileID: 100100000, guid: 0fdc9359478e92542a49b3ea47721092, type: 3}
 --- !u!114 &7605294304165745463 stripped
 MonoBehaviour:
@@ -2735,3 +2792,4 @@ SceneRoots:
   - {fileID: 1624043163}
   - {fileID: 2985204681264095439}
   - {fileID: 1431984621}
+  - {fileID: 87105176}

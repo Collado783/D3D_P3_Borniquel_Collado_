@@ -14,9 +14,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     CharacterController m_CharacterController;
     Animator m_Animator;
     public Collider m_GroundCheckerCollider;
-    public float m_Life;
-    public float m_MaxLife = 8;
-    public Image m_LifeImg;
+ 
 
     public float m_PlatformMaxAngle = 30f;
 
@@ -39,6 +37,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public GameObject m_LeftHandCollider;
     public GameObject m_KickCollider;
 
+    public float m_Life;
+    public float m_MaxLife = 8;
 
     [Header("Input")]
     public Key m_RightKeyControl=Key.D;
@@ -78,7 +78,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         transform.rotation = m_StartRotation;
         GameController.GetGameController().AddRestartGameElement(this);
         m_Life = m_MaxLife;
-
     }
 
     private void Update()
@@ -91,8 +90,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         l_Forward.Normalize();
 
         Vector3 l_Direction = Vector3.zero;
-
-        m_LifeImg.fillAmount = m_Life / m_MaxLife;
 
         UpdatePunch();
         if (Keyboard.current[m_RightKeyControl].isPressed)
@@ -182,13 +179,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             m_Animator.SetBool("Grounded", false);
         }
-
-        if (Keyboard.current[m_HurtKeyControl].wasPressedThisFrame)
-        {
-            m_Life -= 1;
-            Debug.Log("Hurt");
-        }
-
     }
 
 
