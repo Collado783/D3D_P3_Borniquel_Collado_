@@ -28,6 +28,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     bool m_OnGround = false;
 
+    public float m_PunchCooldown =0;
+
     public float m_WalkSpeed = 4.0f;
     public float m_RunSpeed = 8f;
     public float m_RotationLerpPct = 10f;
@@ -58,7 +60,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public bool m_IsPunching = false;
     float m_LastPunchInitTime = 0;
     public float m_PunchCOmboTime = 1;
-    int m_PunchId = 0;
+    int m_PunchId = -1;
     public int Score = 0;
     GameController gameController;
     private void Awake()
@@ -213,6 +215,12 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             gameController.GameOverUI();
         }
+        m_PunchCooldown += Time.deltaTime;
+        Debug.Log(m_PunchId);
+        if (m_PunchCooldown>=2)
+        {
+            m_PunchId = -1;
+        }
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -223,42 +231,53 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     private void Punch()
     {
         SetIsPunching(true);
+        Debug.Log(m_PunchId);
+        
 
-        float l_TotalTimeSInceLastPunch = Time.time - m_LastPunchInitTime;
-
-        if (l_TotalTimeSInceLastPunch <= m_PunchCOmboTime)
+        if (m_PunchCooldown < 2)
         {
             m_PunchId = (m_PunchId + 1) % 3;
+            
         }
         else
         {
-            m_PunchId = 0;
+            m_PunchId = -1;
+
         }
 
+        m_LastPunchInitTime = Time.time;
+
+        Debug.Log("Punch ID actual: " + m_PunchId);
+
+        m_Animator.SetInteger("Punch Id", m_PunchId);
         m_Animator.SetTrigger("Punch");
-        m_Animator.SetInteger("Punch", m_PunchId);
+        m_PunchCooldown = 0;
+
     }
 
     public void SetIsPunching(bool isPunching)
     {
         m_IsPunching = isPunching;
-
-        if (!isPunching)
-        {
-            m_LastPunchInitTime = Time.time;
-        }
     }
 
     private bool CanPunch()
     {
-        return m_IsPunching;
+        return !m_IsPunching;
     }
 
     void UpdatePunch()
     {
+        m_PunchCooldown += Time.deltaTime;
+
         if (Mouse.current.leftButton.wasPressedThisFrame && CanPunch())
         {
+            m_PunchCooldown = 0;
             Punch();
+        }
+
+        if (m_PunchCooldown > 1)
+        {
+            SetIsPunching(false);
         }
     }
 
@@ -275,7 +294,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_OnGround = false;
         Debug.Log("Reset");
         m_IsPunching = false;
-        m_PunchId = 0;
+        m_PunchId = -1;
+
+        m_LastPunchInitTime = 0;
 
         m_CharacterController.enabled = true;
     }
