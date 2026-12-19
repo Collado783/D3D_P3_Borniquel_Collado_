@@ -1522,13 +1522,13 @@ MonoBehaviour:
   m_OverrideSceneCullingMask: 6917529027641081856
   m_SceneIsLit: 1
   m_SceneLighting: 1
-  m_2DMode: 0
+  m_2DMode: 1
   m_isRotationLocked: 0
   m_PlayAudio: 0
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: 11.813, y: -27.503609, z: 16.064304}
+    m_Target: {x: 336.76556, y: 240.1057, z: -0.009451045}
     speed: 2
     m_Value: {x: 11.813, y: -27.503609, z: 16.064304}
   m_RenderMode: 0
@@ -1577,15 +1577,15 @@ MonoBehaviour:
     m_gridOpacity: 0.5
     m_NearestPlaneToHandleMode: 0
   m_Rotation:
-    m_Target: {x: 0.015114843, y: -0.980639, z: 0.17661837, w: 0.08375666}
+    m_Target: {x: 0, y: 0, z: 0, w: 1}
     speed: 2
     m_Value: {x: -0.015114161, y: 0.9805947, z: -0.1766104, w: -0.08375287}
   m_Size:
-    m_Target: 5.7291327
+    m_Target: 273.92923
     speed: 2
     m_Value: 5.7291327
   m_Ortho:
-    m_Target: 0
+    m_Target: 1
     speed: 2
     m_Value: 0
   m_CameraSettings:
@@ -1601,7 +1601,7 @@ MonoBehaviour:
     m_FarClip: 10000
     m_DynamicClip: 0
     m_OcclusionCulling: 0
-  m_LastSceneViewRotation: {x: -0.07019882, y: 0.66274697, z: -0.062608205, w: -0.7429636}
+  m_LastSceneViewRotation: {x: 0.015114843, y: -0.980639, z: 0.17661837, w: 0.08375666}
   m_LastSceneViewOrtho: 0
   m_Viewpoint:
     m_SceneView: {fileID: 20}
@@ -1815,12 +1815,12 @@ MonoBehaviour:
       m_Data: 38370
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 38110
-    - m_Data: 38112
-    - m_Data: 38114
-    - m_Data: 38116
-    - m_Data: 38118
-    - m_Data: 38120
+    - m_Data: 38136
+    - m_Data: 38138
+    - m_Data: 38140
+    - m_Data: 38142
+    - m_Data: 38144
+    - m_Data: 38146
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1854,12 +1854,12 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 38110
-    - m_Data: 38112
-    - m_Data: 38114
-    - m_Data: 38116
-    - m_Data: 38118
-    - m_Data: 38120
+    - m_Data: 38136
+    - m_Data: 38138
+    - m_Data: 38140
+    - m_Data: 38142
+    - m_Data: 38144
+    - m_Data: 38146
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
