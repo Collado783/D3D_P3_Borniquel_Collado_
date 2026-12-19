@@ -23,7 +23,6 @@ public class CameraController : MonoBehaviour
     public float m_CameraDistance = 0.1f;
     public Transform m_LookAt;
 
-    [Header("Better Camera")]
     public float m_IdleTime = 5f;
     public float m_RotationSpeed = 3f;
     public float m_MovementThreshold = 0.05f;
@@ -43,7 +42,6 @@ public class CameraController : MonoBehaviour
         if (GameController.GetGameController().GameOverScreen)
             return;
 
-        // Detectar si Mario se mueve
         bool l_IsMoving = Vector3.Distance(
             m_LastPlayerPosition,
             m_LookAt.position
@@ -61,22 +59,16 @@ public class CameraController : MonoBehaviour
 
         m_LastPlayerPosition = m_LookAt.position;
 
-        // Si lleva 5 segundos quieto, activar recolocación
         if (m_IdleTimer >= m_IdleTime)
         {
             m_IsIdle = true;
         }
 
-        // Girar detrás de Mario
         if (m_IsIdle)
         {
             float l_TargetYaw = m_LookAt.eulerAngles.y + 180f;
 
-            m_Yaw = Mathf.LerpAngle(
-                m_Yaw,
-                l_TargetYaw,
-                m_RotationSpeed * Time.deltaTime
-            );
+            m_Yaw = Mathf.LerpAngle(m_Yaw, l_TargetYaw,m_RotationSpeed * Time.deltaTime);
 
             if (Mathf.Abs(Mathf.DeltaAngle(m_Yaw, l_TargetYaw)) < 0.5f)
             {
@@ -87,7 +79,7 @@ public class CameraController : MonoBehaviour
         }
         else
         {
-            DeltaControl l_DeltaMouse = Mouse.current.delta;
+            DeltaControl l_DeltaMouse = Mouse.current.delta; //Obtiene lo que se ha movido el raton mas o menos como lo usamos en el mariocontroller pero idk why este si va para esto el otro no
 
             m_Yaw += l_DeltaMouse.x.value * m_YawSpeed * Time.deltaTime;
             m_Pitch -= l_DeltaMouse.y.value * m_PitchSpeed * Time.deltaTime;
@@ -98,37 +90,19 @@ public class CameraController : MonoBehaviour
         float l_YawRadians = m_Yaw * Mathf.Deg2Rad;
         float l_PitchRadians = m_Pitch * Mathf.Deg2Rad;
 
-        Vector3 l_Direction = new Vector3(
-            Mathf.Sin(l_YawRadians) * Mathf.Cos(l_PitchRadians),
-            Mathf.Sin(l_PitchRadians),
-            Mathf.Cos(l_YawRadians) * Mathf.Cos(l_PitchRadians)
-        );
+        Vector3 l_Direction = new Vector3(Mathf.Sin(l_YawRadians) * Mathf.Cos(l_PitchRadians), Mathf.Sin(l_PitchRadians), Mathf.Cos(l_YawRadians) * Mathf.Cos(l_PitchRadians));
 
-        float l_Distance = Vector3.Distance(
-            m_LookAt.position,
-            transform.position
-        );
+        float l_Distance = Vector3.Distance(m_LookAt.position, transform.position);
 
-        float l_CameraDistance = Math.Clamp(
-            l_Distance,
-            m_MinDistance,
-            m_MaxDistance
-        );
+        float l_CameraDistance = Math.Clamp(l_Distance, m_MinDistance, m_MaxDistance);
 
-        Vector3 l_DesiredPosition =
-            m_LookAt.position + l_Direction * l_CameraDistance;
+        Vector3 l_DesiredPosition = m_LookAt.position + l_Direction * l_CameraDistance;
 
         Ray l_Ray = new Ray(m_LookAt.position, l_Direction);
 
-        if (Physics.Raycast(
-            l_Ray,
-            out RaycastHit l_RaycastHit,
-            l_CameraDistance,
-            m_LayerMask.value,
-            QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(l_Ray,out RaycastHit l_RaycastHit,l_CameraDistance, m_LayerMask.value, QueryTriggerInteraction.Ignore))
         {
-            l_DesiredPosition =
-                l_RaycastHit.point - l_Direction * m_AvoidWallsDistance;
+            l_DesiredPosition = l_RaycastHit.point - l_Direction * m_AvoidWallsDistance;
         }
 
         transform.position = l_DesiredPosition;
