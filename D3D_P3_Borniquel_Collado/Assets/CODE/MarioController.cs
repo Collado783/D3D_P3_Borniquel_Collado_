@@ -363,7 +363,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             m_RightHandCollider.SetActive(true);
         else if (m_PunchId == 1)
             m_LeftHandCollider.SetActive(true);
-        else
+        else if (m_PunchId == 2)
             m_KickCollider.SetActive(true);
 
         m_PunchCooldown = 0;
