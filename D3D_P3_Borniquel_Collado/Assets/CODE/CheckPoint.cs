@@ -1,16 +1,21 @@
+
 using UnityEngine;
 
-public class CheckPoint : MonoBehaviour
+public class Checkpoint : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    public Transform transformCheckpoint;
 
-    // Update is called once per frame
-    void Update()
+    private void OnTriggerEnter(Collider other)
     {
-        
+        if (other.CompareTag("Player"))
+        {
+            MarioController mario = other.GetComponent<MarioController>();
+
+            if (mario != null)
+            {
+                mario.SetCheckpoint(transformCheckpoint);
+                Debug.Log("Checkpoint activado!");
+            }
+        }
     }
 }

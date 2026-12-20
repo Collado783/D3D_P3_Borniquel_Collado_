@@ -1,6 +1,7 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -42,6 +43,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     public float m_Life;
     public float m_MaxLife = 8;
+
+    private bool m_SpecialIdlePlayed = false;
+    private float m_IdleTimer = 0f;
 
     [Header("Input")]
     public Key m_RightKeyControl = Key.D;
@@ -123,6 +127,34 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         }
 
         bool l_IsMoving = l_Direction.sqrMagnitude > 0.5f;
+
+        if (l_IsMoving || !m_OnGround || m_IsPunching)
+        {
+            m_IdleTimer = 0f;
+            m_SpecialIdlePlayed = false;
+
+            m_Animator.ResetTrigger("SpecialIdle");
+        }
+        else if (!m_SpecialIdlePlayed)
+        {
+            m_IdleTimer += Time.deltaTime;
+            if (m_IdleTimer >= 10f)
+            {
+                m_Animator.SetTrigger("SpcIdle");
+                Debug.Log("SHOULDANIMATE");
+                m_IdleTimer = 0f;
+
+            }
+        }
+        else
+        {
+            m_IdleTimer = 0f;
+        }
+        if (m_IdleTimer >= 3f)
+        {
+            Debug.Log("m_IdleTimer");
+
+        }
 
         float l_AnimatorSpeed = 0;
         float l_Speed = m_WalkSpeed;
@@ -216,7 +248,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             gameController.GameOverUI();
         }
         m_PunchCooldown += Time.deltaTime;
-        Debug.Log(m_PunchId);
         if (m_PunchCooldown>=2)
         {
             m_PunchId = -1;
@@ -242,7 +273,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         else
         {
             m_PunchId = -1;
-
         }
 
         m_LastPunchInitTime = Time.time;
@@ -251,6 +281,20 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         m_Animator.SetInteger("Punch Id", m_PunchId);
         m_Animator.SetTrigger("Punch");
+
+        if (m_PunchId == 0)
+        {
+            m_RightHandCollider.SetActive(true);
+        }
+        else if (m_PunchId == 1)
+        {
+            m_LeftHandCollider.SetActive(true);
+        }
+        else 
+        {
+            m_KickCollider.SetActive(true);
+        }
+
         m_PunchCooldown = 0;
 
     }
@@ -300,6 +344,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         m_CharacterController.enabled = true;
     }
+
 
 
     private void OnTriggerEnter(Collider other)
@@ -385,6 +430,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         transform.SetParent(null);
     }
 
+    public void SetCheckpoint(Transform checkpoint)
+    {
+        m_StartPosition = checkpoint.position;
+        m_StartRotation = checkpoint.rotation;
+    }
     void LateUpdate()
     {
         UpdateAttachedPlatform();
