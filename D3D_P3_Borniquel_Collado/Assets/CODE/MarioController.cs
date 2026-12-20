@@ -34,7 +34,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     private bool m_IsLongJumping = false;
     private float m_LongJumpTimer = 0f;
 
-    
     public float m_WallJumpHorizontalSpeed = 8f;
     public float m_WallJumpDuration = 0.2f;
 
@@ -51,7 +50,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     bool m_OnGround = false;
 
-    public float m_PunchCooldown =0;
+    public float m_PunchCooldown = 0;
 
     public float m_WalkSpeed = 4.0f;
     public float m_RunSpeed = 8f;
@@ -65,6 +64,12 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     public float m_Life;
     public float m_MaxLife = 8;
+
+    public float m_KnockbackForce = 8f;
+    public float m_KnockbackDuration = 0.25f;
+
+    private Vector3 m_KnockbackDirection;
+    private float m_KnockbackTimer = 0f;
 
     private bool m_SpecialIdlePlayed = false;
     private float m_IdleTimer = 0f;
@@ -89,11 +94,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     int m_PunchId = -1;
     public int Score = 0;
     GameController gameController;
+
     private void Awake()
     {
         m_CharacterController = GetComponent<CharacterController>();
         m_Animator = GetComponent<Animator>();
-        
     }
 
     private void Start()
@@ -130,25 +135,15 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         UpdatePunch();
 
-        Debug.Log(m_JumpComboTimer);
-
         if (Keyboard.current[m_RightKeyControl].isPressed)
-        {
             l_Direction = l_Right;
-        }
         else if (Keyboard.current[m_LeftKeyControl].isPressed)
-        {
             l_Direction = -l_Right;
-        }
 
         if (Keyboard.current[m_ForwardKeyControl].isPressed)
-        {
             l_Direction += l_Forward;
-        }
         else if (Keyboard.current[m_BackKeyControl].isPressed)
-        {
             l_Direction -= l_Forward;
-        }
 
         bool l_IsMoving = l_Direction.sqrMagnitude > 0.5f;
 
@@ -156,17 +151,16 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             m_IdleTimer = 0f;
             m_SpecialIdlePlayed = false;
-
             m_Animator.ResetTrigger("SpecialIdle");
         }
         else if (!m_SpecialIdlePlayed)
         {
             m_IdleTimer += Time.deltaTime;
+
             if (m_IdleTimer >= 10f)
             {
                 m_Animator.SetTrigger("SpcIdle");
                 m_IdleTimer = 0f;
-
             }
         }
         else
@@ -200,35 +194,27 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             );
         }
 
-        // SALTO
+      
         if (Keyboard.current[m_JumpKeyControl].wasPressedThisFrame)
         {
-            // WALL JUMP
             if (!m_OnGround && m_IsTouchingWall)
             {
                 m_IsWallJumping = true;
                 m_WallJumpTimer = 0f;
 
-                // Fuerza vertical igual al Jump 1
                 m_VerticalSpeed = m_JumpSpeed1;
-
-                // Dirección contraria a la pared
                 m_WallJumpDirection = m_WallNormal;
 
-                // Girar a Mario hacia donde salta
                 transform.rotation = Quaternion.LookRotation(m_WallJumpDirection);
 
-                // Animación
                 m_Animator.SetTrigger("WallJump");
 
-                // Desactivar otros saltos especiales
                 m_IsLongJumping = false;
                 m_Animator.SetBool("LongJumping", false);
 
                 m_IsTouchingWall = false;
             }
 
-            // SALTO NORMAL
             else if (m_OnGround)
             {
                 m_JumpComboTimer = 0;
@@ -271,7 +257,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         m_Animator.SetFloat("Speed", l_AnimatorSpeed);
 
-        // MOVIMIENTO HORIZONTAL
         if (m_IsLongJumping)
         {
             m_LongJumpTimer += Time.deltaTime;
@@ -281,9 +266,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             l_Direction = l_LongJumpDirection * m_LongJumpHorizontalSpeed * Time.deltaTime;
 
             if (m_LongJumpTimer >= m_LongJumpDuration)
-            {
                 m_IsLongJumping = false;
-            }
         }
         else if (m_IsWallJumping)
         {
@@ -295,17 +278,20 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                           Time.deltaTime;
 
             if (m_WallJumpTimer >= m_WallJumpDuration)
-            {
                 m_IsWallJumping = false;
-            }
         }
         else
         {
             l_Direction *= l_Speed * Time.deltaTime;
         }
 
+        if (m_KnockbackTimer > 0f)
+        {
+            m_KnockbackTimer -= Time.deltaTime;
 
-        // GRAVEDAD
+            l_Direction = m_KnockbackDirection * m_KnockbackForce * Time.deltaTime;
+        }
+
         if (m_OnGround && m_VerticalSpeed < 0)
         {
             m_VerticalSpeed = -2f;
@@ -315,109 +301,83 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             m_VerticalSpeed += Physics.gravity.y * Time.deltaTime;
         }
 
-        // MOVIMIENTO VERTICAL
         l_Direction.y = m_VerticalSpeed * Time.deltaTime;
 
-        // ÚNICO MOVIMIENTO DEL CHARACTER CONTROLLER
         CollisionFlags l_CollisionFlags = m_CharacterController.Move(l_Direction);
 
-        // COMPROBAR SUELO
         m_OnGround = (l_CollisionFlags & CollisionFlags.Below) != 0;
 
-        // COMPROBAR TECHO
         if ((l_CollisionFlags & CollisionFlags.Above) != 0 && m_VerticalSpeed > 0)
-        {
             m_VerticalSpeed = 0;
-        }
 
-        // AGACHARSE
         if (Keyboard.current[m_CrouchKeyControl].wasPressedThisFrame && m_OnGround)
-        {
             m_Animator.SetTrigger("Crouching");
-        }
 
         if (Keyboard.current[m_CrouchKeyControl].isPressed && m_OnGround)
-        {
             m_Animator.SetBool("Crouched", true);
-        }
         else
-        {
             m_Animator.SetBool("Crouched", false);
-        }
 
-        // CAÍDA
         if (m_VerticalSpeed < 0)
-        {
             m_Animator.SetTrigger("Falling");
-        }
-
-        // ANIMACIÓN DE SUELO
         m_Animator.SetBool("Grounded", m_OnGround);
 
         if (m_Life <= 0)
-        {
             gameController.GameOverUI();
-        }
+
         m_PunchCooldown += Time.deltaTime;
-        if (m_PunchCooldown>=2)
-        {
+
+        if (m_PunchCooldown >= 2)
             m_PunchId = -1;
-        }
 
         if (m_JumpComboTimer > 2)
-        {
             m_JumpCount = 0;
-        }
+
         if (m_OnGround)
-        {
             m_JumpComboTimer += Time.deltaTime;
-        }
-        Debug.Log(m_JumpComboTimer);
     }
 
+    public void ReceiveKnockback(Vector3 direction)
+    {
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        m_KnockbackDirection = direction.normalized;
+        m_KnockbackTimer = m_KnockbackDuration;
+
+        m_VerticalSpeed = 3f;
+
+        m_Animator.SetTrigger("Hit");
+    }
 
     private void OnCollisionEnter(Collision collision)
     {
-
     }
 
     private void Punch()
     {
         SetIsPunching(true);
-       
 
         if (m_PunchCooldown < 2)
-        {
             m_PunchId = (m_PunchId + 1) % 3;
-            
-        }
         else
-        {
             m_PunchId = -1;
-        }
 
         m_LastPunchInitTime = Time.time;
-
-        Debug.Log("Punch ID actual: " + m_PunchId);
 
         m_Animator.SetInteger("Punch Id", m_PunchId);
         m_Animator.SetTrigger("Punch");
 
         if (m_PunchId == 0)
-        {
             m_RightHandCollider.SetActive(true);
-        }
         else if (m_PunchId == 1)
-        {
             m_LeftHandCollider.SetActive(true);
-        }
-        else 
-        {
+        else
             m_KickCollider.SetActive(true);
-        }
 
         m_PunchCooldown = 0;
-
     }
 
     public void SetIsPunching(bool isPunching)
@@ -441,11 +401,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         }
 
         if (m_PunchCooldown > 1)
-        {
             SetIsPunching(false);
-        }
     }
-
 
     public void RestartGame()
     {
@@ -457,25 +414,21 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_Life = m_MaxLife;
         m_VerticalSpeed = 0f;
         m_OnGround = false;
-        Debug.Log("Reset");
+
         m_IsPunching = false;
         m_PunchId = -1;
-
         m_LastPunchInitTime = 0;
+
+        m_KnockbackTimer = 0f;
+        m_KnockbackDirection = Vector3.zero;
 
         m_CharacterController.enabled = true;
     }
 
-
-
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Elevator") && other == m_AttachedPlatform)
-        {
             DetachPlatform();
-        }
-
-       
     }
 
     private void OnControllerColliderHit(ControllerColliderHit hit)
@@ -485,6 +438,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             m_IsTouchingWall = true;
             m_WallNormal = hit.normal;
         }
+
         if (hit.collider.CompareTag("Bridge"))
         {
             hit.rigidbody.AddForceAtPosition(-hit.normal * m_BridgeForce, hit.point);
@@ -561,6 +515,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_StartPosition = checkpoint.position;
         m_StartRotation = checkpoint.rotation;
     }
+
     void LateUpdate()
     {
         UpdateAttachedPlatform();

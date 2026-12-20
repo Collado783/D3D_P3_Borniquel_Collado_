@@ -3,36 +3,33 @@ using UnityEngine;
 
 public class GoombaEnemy : MonoBehaviour
 {
-    [Header("Damage")]
-    public int l_Damage = 1;
-    public float l_AttackCooldown = 1f;
-    public float l_Cooldown = 0f;
+    public int m_Damage = 1;
+    public float m_AttackCooldown = 1f;
+    public float m_Cooldown = 0f;
 
-    [Header("Detection")]
-    public float l_DetectionRange = 8f;
+    public float m_DetectionRange = 8f;
 
-    [Header("Walking")]
-    public float l_WalkSpeed = 2f;
-    public float l_DirectionChangeTime = 3f;
-    public float l_RotationSpeed = 10f;
+    public float m_WalkSpeed = 2f;
+    public float m_DirectionChangeTime = 3f;
+    public float m_RotationSpeed = 10f;
 
-    [Header("Prepare Attack")]
-    public float l_TimeUntilAttack = 2f;
-    public int l_NumberOfHops = 2;
-    public float l_HopForce = 3f;
-    public float l_HopInterval = 0.5f;
+    public float m_TimeUntilAttack = 2f;
+    public int m_NumberOfHops = 2;
+    public float m_HopForce = 3f;
+    public float m_HopInterval = 0.5f;
 
-    [Header("Charge")]
-    public float l_ChargeSpeed = 10f;
-    public float l_StopDistance = 1f;
-    public float l_CooldownAfterAttack = 2f;
+    public float m_ChargeSpeed = 10f;
+    public float m_StopDistance = 1f;
+    public float m_CooldownAfterAttack = 2f;
 
-    [Header("References")]
-    public Animator m_Animator;
+    public float m_KnockbackForce = 10f;
+    public float m_KnockbackUpForce = 3f;
+    public float m_KnockbackDuration = 0.3f;
+    public Animator l_Animator;
 
     MarioController player;
-    Rigidbody m_Rigidbody;
-    Collider m_Collider;
+    Rigidbody l_Rigidbody;
+    Collider l_Collider;
 
     enum GoombaStates
     {
@@ -41,44 +38,60 @@ public class GoombaEnemy : MonoBehaviour
         Attack
     }
 
-    GoombaStates m_CurrentState = GoombaStates.Wander;
+    GoombaStates l_CurrentState = GoombaStates.Wander;
 
-    Vector3 m_TargetPosition;
-    Vector3 m_MoveDirection;
-    Vector3 m_WalkDirection;
+    Vector3 l_TargetPosition;
+    Vector3 l_MoveDirection;
+    Vector3 l_WalkDirection;
 
-    float m_AttackTimer = 0f;
-    float m_DetectionCooldown = 0f;
-    float m_DirectionTimer = 0f;
-    float m_HopTimer = 0f;
+    float l_AttackTimer = 0f;
+    float l_DetectionCooldown = 0f;
+    float l_DirectionTimer = 0f;
+    float l_HopTimer = 0f;
 
-    int m_HopsDone = 0;
+    float l_KnockbackTimer = 0f;
 
-    bool m_JumpRequested = false;
-    bool m_IsJumping = false;
-    bool m_IsGrounded = false;
+    int l_HopsDone = 0;
+
+    bool l_JumpRequested = false;
+    bool l_IsJumping = false;
+    bool l_IsGrounded = false;
+    bool l_IsKnockedBack = false;
 
     private void Start()
     {
         player = FindFirstObjectByType<MarioController>();
 
-        m_Rigidbody = GetComponent<Rigidbody>();
-        m_Collider = GetComponent<Collider>();
+        l_Rigidbody = GetComponent<Rigidbody>();
+        l_Collider = GetComponent<Collider>();
 
-        if (m_Animator == null)
-            m_Animator = GetComponent<Animator>();
+        if (l_Animator == null)
+            l_Animator = GetComponent<Animator>();
 
         ChangeWalkDirection();
     }
 
     private void Update()
     {
-        l_Cooldown += Time.deltaTime;
+        m_Cooldown += Time.deltaTime;
 
         if (player == null)
             return;
 
-        switch (m_CurrentState)
+        if (l_IsKnockedBack)
+        {
+            l_KnockbackTimer -= Time.deltaTime;
+
+            if (l_KnockbackTimer <= 0f)
+            {
+                l_IsKnockedBack = false;
+                StopAttack();
+            }
+
+            return;
+        }
+
+        switch (l_CurrentState)
         {
             case GoombaStates.Wander:
                 Wander();
@@ -96,38 +109,41 @@ public class GoombaEnemy : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (m_Rigidbody == null)
+        if (l_Rigidbody == null)
+            return;
+
+        if (l_IsKnockedBack)
             return;
 
         Vector3 l_Direction = Vector3.zero;
         float l_Speed = 0f;
 
-        if (m_CurrentState == GoombaStates.Wander)
+        if (l_CurrentState == GoombaStates.Wander)
         {
-            l_Direction = GetGroundDirection(m_WalkDirection);
-            l_Speed = l_WalkSpeed;
+            l_Direction = GetGroundDirection(l_WalkDirection);
+            l_Speed = m_WalkSpeed;
         }
-        else if (m_CurrentState == GoombaStates.Attack)
+        else if (l_CurrentState == GoombaStates.Attack)
         {
-            l_Direction = GetGroundDirection(m_MoveDirection);
-            l_Speed = l_ChargeSpeed;
+            l_Direction = GetGroundDirection(l_MoveDirection);
+            l_Speed = m_ChargeSpeed;
         }
 
-        Vector3 l_Velocity = m_Rigidbody.linearVelocity;
+        Vector3 l_Velocity = l_Rigidbody.linearVelocity;
 
         l_Velocity.x = l_Direction.x * l_Speed;
         l_Velocity.z = l_Direction.z * l_Speed;
 
-        if (m_JumpRequested)
+        if (l_JumpRequested)
         {
-            l_Velocity.y = l_HopForce;
-            m_JumpRequested = false;
+            l_Velocity.y = m_HopForce;
+            l_JumpRequested = false;
         }
 
-        m_Rigidbody.linearVelocity = l_Velocity;
+        l_Rigidbody.linearVelocity = l_Velocity;
 
         if (l_Direction != Vector3.zero &&
-            m_CurrentState != GoombaStates.PrepareAttack)
+            l_CurrentState != GoombaStates.PrepareAttack)
         {
             RotateTowards(l_Direction);
         }
@@ -135,98 +151,100 @@ public class GoombaEnemy : MonoBehaviour
 
     private void Wander()
     {
-        m_DirectionTimer += Time.deltaTime;
+        l_DirectionTimer += Time.deltaTime;
 
-        if (m_DirectionTimer >= l_DirectionChangeTime)
+        if (l_DirectionTimer >= m_DirectionChangeTime)
         {
             ChangeWalkDirection();
         }
 
         float l_Distance = Vector3.Distance(transform.position, player.transform.position);
 
-        if (l_Distance <= l_DetectionRange)
+        if (l_Distance <= m_DetectionRange)
         {
-            m_TargetPosition = player.transform.position;
+            l_TargetPosition = player.transform.position;
 
-            m_CurrentState = GoombaStates.PrepareAttack;
+            l_CurrentState = GoombaStates.PrepareAttack;
 
-            m_AttackTimer = 0f;
-            m_HopTimer = 0f;
-            m_HopsDone = 0;
+            l_AttackTimer = 0f;
+            l_HopTimer = 0f;
+            l_HopsDone = 0;
 
-            m_JumpRequested = false;
-            m_IsJumping = false;
+            l_JumpRequested = false;
+            l_IsJumping = false;
 
-            Vector3 l_Velocity = m_Rigidbody.linearVelocity;
+            Vector3 l_Velocity = l_Rigidbody.linearVelocity;
             l_Velocity.x = 0f;
             l_Velocity.z = 0f;
-            m_Rigidbody.linearVelocity = l_Velocity;
+            l_Rigidbody.linearVelocity = l_Velocity;
 
-            Vector3 l_Direction =player.transform.position - transform.position;
+            Vector3 l_Direction = player.transform.position - transform.position;
 
             l_Direction.y = 0f;
 
             RotateTowards(l_Direction);
 
-            if (m_Animator != null)
-                m_Animator.SetTrigger("PrepareAttack");
+            if (l_Animator != null)
+                l_Animator.SetTrigger("PrepareAttack");
         }
     }
 
     private void PrepareAttack()
     {
-        m_AttackTimer += Time.deltaTime;
-        m_HopTimer += Time.deltaTime;
+        l_AttackTimer += Time.deltaTime;
+        l_HopTimer += Time.deltaTime;
 
-        Vector3 l_Direction =
-            player.transform.position - transform.position;
+        Vector3 l_Direction = player.transform.position - transform.position;
 
         l_Direction.y = 0f;
 
         if (l_Direction != Vector3.zero)
             RotateTowards(l_Direction);
 
-        if (m_IsJumping && m_IsGrounded)
+        if (l_IsJumping && l_IsGrounded)
         {
-            m_IsJumping = false;
+            l_IsJumping = false;
         }
 
-        if (m_HopsDone < l_NumberOfHops &&!m_IsJumping && m_HopTimer >= l_HopInterval && m_IsGrounded)
+        if (l_HopsDone < m_NumberOfHops &&
+            !l_IsJumping &&
+            l_HopTimer >= m_HopInterval &&
+            l_IsGrounded)
         {
-            m_JumpRequested = true;
-            m_IsJumping = true;
+            l_JumpRequested = true;
+            l_IsJumping = true;
 
-            m_HopsDone++;
-            m_HopTimer = 0f;
-            m_IsGrounded = false;
+            l_HopsDone++;
+            l_HopTimer = 0f;
+            l_IsGrounded = false;
         }
 
-        if (m_AttackTimer >= l_TimeUntilAttack &&
-            m_HopsDone >= l_NumberOfHops &&
-            !m_IsJumping &&
-            m_IsGrounded)
+        if (l_AttackTimer >= m_TimeUntilAttack &&
+            l_HopsDone >= m_NumberOfHops &&
+            !l_IsJumping &&
+            l_IsGrounded)
         {
             Vector3 l_AttackDirection = player.transform.position - transform.position;
 
             l_AttackDirection.y = 0f;
 
-            m_MoveDirection = l_AttackDirection.normalized;
-            m_TargetPosition = player.transform.position;
+            l_MoveDirection = l_AttackDirection.normalized;
+            l_TargetPosition = player.transform.position;
 
-            m_CurrentState = GoombaStates.Attack;
+            l_CurrentState = GoombaStates.Attack;
 
-            if (m_Animator != null)
-                m_Animator.SetTrigger("Attack");
+            if (l_Animator != null)
+                l_Animator.SetTrigger("Attack");
         }
     }
 
     private void Attack()
     {
-        Vector3 l_Difference = m_TargetPosition - transform.position;
+        Vector3 l_Difference = l_TargetPosition - transform.position;
 
         l_Difference.y = 0f;
 
-        if (l_Difference.magnitude <= l_StopDistance)
+        if (l_Difference.magnitude <= m_StopDistance)
         {
             StopAttack();
         }
@@ -234,28 +252,27 @@ public class GoombaEnemy : MonoBehaviour
 
     private void StopAttack()
     {
-        m_CurrentState = GoombaStates.Wander;
+        l_CurrentState = GoombaStates.Wander;
 
-        m_DetectionCooldown = 0f;
-        m_DirectionTimer = 0f;
+        l_DetectionCooldown = 0f;
+        l_DirectionTimer = 0f;
 
         ChangeWalkDirection();
 
-        Vector3 l_Velocity = m_Rigidbody.linearVelocity;
+        Vector3 l_Velocity = l_Rigidbody.linearVelocity;
         l_Velocity.x = 0f;
         l_Velocity.z = 0f;
 
-        m_Rigidbody.linearVelocity = l_Velocity;
-
+        l_Rigidbody.linearVelocity = l_Velocity;
     }
 
     private void ChangeWalkDirection()
     {
-        Vector2 l_RandomDirection =Random.insideUnitCircle.normalized;
+        Vector2 l_RandomDirection = Random.insideUnitCircle.normalized;
 
-        m_WalkDirection = new Vector3(l_RandomDirection.x, 0f, l_RandomDirection.y);
+        l_WalkDirection = new Vector3(l_RandomDirection.x, 0f, l_RandomDirection.y);
 
-        m_DirectionTimer = 0f;
+        l_DirectionTimer = 0f;
     }
 
     private void RotateTowards(Vector3 direction)
@@ -265,9 +282,9 @@ public class GoombaEnemy : MonoBehaviour
         if (direction.sqrMagnitude < 0.001f)
             return;
 
-        Quaternion l_Rotation =Quaternion.LookRotation(direction);
+        Quaternion l_Rotation = Quaternion.LookRotation(direction);
 
-        m_Rigidbody.MoveRotation(Quaternion.Slerp(m_Rigidbody.rotation,l_Rotation, l_RotationSpeed * Time.fixedDeltaTime));
+        l_Rigidbody.MoveRotation(Quaternion.Slerp(l_Rigidbody.rotation, l_Rotation, m_RotationSpeed * Time.fixedDeltaTime));
     }
 
     private Vector3 GetGroundDirection(Vector3 direction)
@@ -276,10 +293,7 @@ public class GoombaEnemy : MonoBehaviour
 
         if (Physics.Raycast(l_Origin, Vector3.down, out RaycastHit l_Hit, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
-            direction = Vector3.ProjectOnPlane(
-                direction,
-                l_Hit.normal
-            ).normalized;
+            direction = Vector3.ProjectOnPlane(direction, l_Hit.normal).normalized;
         }
 
         return direction;
@@ -291,7 +305,7 @@ public class GoombaEnemy : MonoBehaviour
         {
             if (l_Contact.normal.y > 0.5f)
             {
-                m_IsGrounded = true;
+                l_IsGrounded = true;
                 return;
             }
         }
@@ -299,7 +313,7 @@ public class GoombaEnemy : MonoBehaviour
 
     private void OnCollisionExit(Collision collision)
     {
-        m_IsGrounded = false;
+        l_IsGrounded = false;
     }
 
     public void Kill()
@@ -317,29 +331,48 @@ public class GoombaEnemy : MonoBehaviour
         if (l_Player == null)
             l_Player = other.GetComponentInParent<MarioController>();
 
-        if (l_Player != null &&
-            l_Cooldown >= l_AttackCooldown)
+        if (l_Player != null && m_Cooldown >= m_AttackCooldown &&!l_IsKnockedBack)
         {
-            l_Player.m_Life -= l_Damage;
-            l_Cooldown = 0f;
-            l_Player.m_Animator.SetTrigger("Hit");
+            Vector3 l_Direction = l_Player.transform.position - transform.position;
+
+            l_Direction.y = 0f;
+
+            if (l_Direction.sqrMagnitude < 0.001f)
+                l_Direction = transform.forward;
+
+            l_Direction.Normalize();
+
+            l_Player.ReceiveKnockback(l_Direction);
+
+            Vector3 l_GoombaVelocity = -l_Direction * m_KnockbackForce;
+
+            l_GoombaVelocity.y = m_KnockbackUpForce;
+
+            l_Rigidbody.linearVelocity = l_GoombaVelocity;
+
+            l_IsKnockedBack = true;
+            l_KnockbackTimer = m_KnockbackDuration;
+            l_Player.m_Life -= m_Damage;
+
+            m_Cooldown = 0f;
         }
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (m_CurrentState == GoombaStates.Attack)
+        if (l_IsKnockedBack)
+            return;
+
+        if (l_CurrentState == GoombaStates.Attack)
         {
             if (collision.gameObject.CompareTag("Player"))
                 return;
 
             StopAttack();
         }
-        else if (m_CurrentState == GoombaStates.Wander)
+        else if (l_CurrentState == GoombaStates.Wander)
         {
             ChangeWalkDirection();
         }
     }
-
-  
 }
