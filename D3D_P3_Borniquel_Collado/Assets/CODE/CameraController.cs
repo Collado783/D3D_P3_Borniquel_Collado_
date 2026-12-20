@@ -42,10 +42,7 @@ public class CameraController : MonoBehaviour
         if (GameController.GetGameController().GameOverScreen)
             return;
 
-        bool l_IsMoving = Vector3.Distance(
-            m_LastPlayerPosition,
-            m_LookAt.position
-        ) > m_MovementThreshold;
+        bool l_IsMoving = Vector3.Distance(m_LastPlayerPosition,m_LookAt.position) > m_MovementThreshold;
 
         if (l_IsMoving)
         {

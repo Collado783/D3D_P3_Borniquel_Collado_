@@ -93,10 +93,8 @@ public class GameController : MonoBehaviour
             yield break;
         }
 
-        // Quitar una vida
         m_CurrentLives--;
 
-        // Actualizar HUD
         if (m_HUD != null)
         {
             m_HUD.OnLifeTaken(m_CurrentLives);
@@ -107,7 +105,6 @@ public class GameController : MonoBehaviour
         if (gameOverUI != null)
             gameOverUI.SetActive(false);
 
-        // Buscar al jugador si no está asignado
         if (m_Player == null)
         {
             m_Player = FindFirstObjectByType<MarioController>();
@@ -115,11 +112,8 @@ public class GameController : MonoBehaviour
 
         if (m_Player == null)
         {
-            Debug.LogError("No se encuentra ningún MarioController.");
             yield break;
         }
-
-        // Destruir objetos temporales
         if (m_DestroyObjects != null)
         {
             for (int i = m_DestroyObjects.childCount - 1; i >= 0; i--)
@@ -128,10 +122,8 @@ public class GameController : MonoBehaviour
             }
         }
 
-        // Reiniciar jugador
         m_Player.RestartGame();
 
-        // Reiniciar otros elementos
         foreach (IRestartGameElement l_RestartGameElement in m_RestartGameElements)
         {
             if (l_RestartGameElement != m_Player)

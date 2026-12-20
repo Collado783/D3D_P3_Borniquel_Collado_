@@ -219,10 +219,7 @@ public class GoombaEnemy : MonoBehaviour
             l_IsGrounded = false;
         }
 
-        if (l_AttackTimer >= m_TimeUntilAttack &&
-            l_HopsDone >= m_NumberOfHops &&
-            !l_IsJumping &&
-            l_IsGrounded)
+        if (l_AttackTimer >= m_TimeUntilAttack && l_HopsDone >= m_NumberOfHops && !l_IsJumping && l_IsGrounded)
         {
             Vector3 l_AttackDirection = player.transform.position - transform.position;
 
@@ -237,7 +234,6 @@ public class GoombaEnemy : MonoBehaviour
                 l_Animator.SetTrigger("Attack");
         }
     }
-
     private void Attack()
     {
         Vector3 l_Difference = l_TargetPosition - transform.position;
@@ -249,7 +245,6 @@ public class GoombaEnemy : MonoBehaviour
             StopAttack();
         }
     }
-
     private void StopAttack()
     {
         l_CurrentState = GoombaStates.Wander;
@@ -265,7 +260,6 @@ public class GoombaEnemy : MonoBehaviour
 
         l_Rigidbody.linearVelocity = l_Velocity;
     }
-
     private void ChangeWalkDirection()
     {
         Vector2 l_RandomDirection = Random.insideUnitCircle.normalized;
@@ -274,7 +268,6 @@ public class GoombaEnemy : MonoBehaviour
 
         l_DirectionTimer = 0f;
     }
-
     private void RotateTowards(Vector3 direction)
     {
         direction.y = 0f;
@@ -298,7 +291,6 @@ public class GoombaEnemy : MonoBehaviour
 
         return direction;
     }
-
     private void OnCollisionStay(Collision collision)
     {
         foreach (ContactPoint l_Contact in collision.contacts)
@@ -310,17 +302,14 @@ public class GoombaEnemy : MonoBehaviour
             }
         }
     }
-
     private void OnCollisionExit(Collision collision)
     {
         l_IsGrounded = false;
     }
-
     public void Kill()
     {
         gameObject.SetActive(false);
     }
-
     private void OnTriggerStay(Collider other)
     {
         if (!other.CompareTag("Player"))
@@ -357,7 +346,6 @@ public class GoombaEnemy : MonoBehaviour
             m_Cooldown = 0f;
         }
     }
-
     private void OnCollisionEnter(Collision collision)
     {
         if (l_IsKnockedBack)

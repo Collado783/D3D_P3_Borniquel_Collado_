@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
@@ -74,7 +73,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     private bool m_SpecialIdlePlayed = false;
     private float m_IdleTimer = 0f;
 
-    [Header("Input")]
     public Key m_RightKeyControl = Key.D;
     public Key m_LeftKeyControl = Key.A;
     public Key m_ForwardKeyControl = Key.W;
@@ -94,13 +92,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     int m_PunchId = -1;
     public int Score = 0;
     GameController gameController;
-
     private void Awake()
     {
         m_CharacterController = GetComponent<CharacterController>();
         m_Animator = GetComponent<Animator>();
     }
-
     private void Start()
     {
         gameController = FindObjectOfType<GameController>();
@@ -116,7 +112,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         GameController.GetGameController().SetPlayer(this);
         GameController.GetGameController().AddRestartGameElement(this);
     }
-
     private void Update()
     {
         if (GameController.GetGameController().GameOverScreen)
@@ -187,11 +182,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
             Quaternion l_DesiredRotation = Quaternion.LookRotation(l_Direction);
 
-            transform.rotation = Quaternion.Lerp(
-                transform.rotation,
-                l_DesiredRotation,
-                m_RotationLerpPct * Time.deltaTime
-            );
+            transform.rotation = Quaternion.Lerp(transform.rotation,l_DesiredRotation, m_RotationLerpPct * Time.deltaTime);
         }
 
       
@@ -273,9 +264,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             m_WallJumpTimer += Time.deltaTime;
             m_Animator.SetTrigger("WallJump");
 
-            l_Direction = m_WallJumpDirection *
-                          m_WallJumpHorizontalSpeed *
-                          Time.deltaTime;
+            l_Direction = m_WallJumpDirection * m_WallJumpHorizontalSpeed * Time.deltaTime;
 
             if (m_WallJumpTimer >= m_WallJumpDuration)
                 m_IsWallJumping = false;
@@ -466,8 +455,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         float l_DotAngle = Vector3.Dot(l_Directiom, Vector3.up);
 
-        return m_VerticalSpeed < 0.0f &&
-               l_DotAngle > Mathf.Cos(m_MaxAngleToKillWithFeet * Mathf.Deg2Rad);
+        return m_VerticalSpeed < 0.0f && l_DotAngle > Mathf.Cos(m_MaxAngleToKillWithFeet * Mathf.Deg2Rad);
     }
 
     bool CanAttachToPlatform(Collider _Collider)

@@ -25,13 +25,6 @@ public static class FontSettingsToTMP
 
         var asset = ScriptableObject.CreateInstance<TMP_FontAsset>();
 
-        // Sin versión, TMP intenta "actualizar" el asset y lo rompe
-        /*var so = new SerializedObject(asset);
-        so.FindProperty("m_Version").stringValue = "1.1.0";
-        so.FindProperty("m_AtlasWidth").intValue = tex.width;
-        so.FindProperty("m_AtlasHeight").intValue = tex.height;
-        so.ApplyModifiedPropertiesWithoutUndo();*/
-
         asset.atlasPopulationMode = AtlasPopulationMode.Static;
         asset.atlasTextures = new[] { tex };
 
@@ -66,7 +59,6 @@ public static class FontSettingsToTMP
             asset.characterTable.Add(new TMP_Character((uint)c.index, glyph));
         }
 
-        // Añade el espacio si la fuente no lo tiene
         if (!chars.Any(c => c.index == 32))
         {
             var space = new Glyph(index, new GlyphMetrics(0, 0, 0, 0, ascender / 2f),
@@ -80,8 +72,7 @@ public static class FontSettingsToTMP
         mat.mainTexture = tex;
         asset.material = mat;
 
-        // Sin versión, TMP intenta "actualizar" el asset y lo rompe.
-        // Va aquí porque al aplicar se valida el asset y necesita el material.
+
         var so = new SerializedObject(asset);
         so.FindProperty("m_Version").stringValue = "1.1.0";
         so.FindProperty("m_AtlasWidth").intValue = tex.width;

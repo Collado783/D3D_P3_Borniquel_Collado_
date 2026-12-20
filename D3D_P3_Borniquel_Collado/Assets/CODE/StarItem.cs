@@ -16,13 +16,12 @@ public class StarItem : Item
     public override void Pick()
     {
         base.Pick();
-        //m_Player.Health+= StarHealth;
-        //m_UI.Health.Heal(StarHeakth); 
+        
 
     }
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") && CanPick()) // && m_Player.Health >100)
+        if (other.CompareTag("Player") && CanPick())
         {
             Pick();
         }
