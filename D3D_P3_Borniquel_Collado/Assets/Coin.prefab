@@ -67,7 +67,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de48d5fca86934640bdb350216546e87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinItem
-  CoinPoints: 1
+  CoinPoints: 0
 --- !u!1001 &7486173916432913805
 PrefabInstance:
   m_ObjectHideFlags: 0
