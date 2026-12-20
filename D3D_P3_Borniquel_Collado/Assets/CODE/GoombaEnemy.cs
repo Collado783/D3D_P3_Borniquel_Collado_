@@ -322,6 +322,7 @@ public class GoombaEnemy : MonoBehaviour
         {
             l_Player.m_Life -= l_Damage;
             l_Cooldown = 0f;
+            l_Player.m_Animator.SetTrigger("Hit");
         }
     }
 
